@@ -6,7 +6,15 @@ dotenv.config();
 
 const app = express();
 app.use(express.json());
-app.use(cors({ origin: process.env.CORS_ORIGIN || "*" }));
+// ✅ Fix: Configure CORS to allow multiple origins
+const allowedOrigins = [
+  process.env.CORS_ORIGIN,
+  "http://localhost:5173"
+];
+
+app.use(cors({
+  origin: allowedOrigins
+}));
 
 // global BigInt -> string conversion for all JSON responses
 const replaceBigInt = require('./lib/serialize'); // path relative to server.js
