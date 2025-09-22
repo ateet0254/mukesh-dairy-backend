@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model admin {
+  id        BigInt   @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model customers {
+  id        BigInt   @id @default(autoincrement())
+  slNo      BigInt   @unique
+  name      String
+  phone     BigInt   @unique
+  village   String?
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @db.Timestamptz(6)
+  milkentry milkentry[] // Add this line
+  payment   payment[]   // Add this line
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model milkentry {
+  id         BigInt   @id @default(autoincrement())
+  date       DateTime @default(now()) @db.Timestamptz(6)
+  shift      String
+  milkType   String   @default("'COW'")
+  quantityL  Decimal  @db.Decimal
+  fat        Decimal? @db.Decimal
+  snf        Decimal? @db.Decimal
+  rate       Decimal  @db.Decimal
+  amount     Decimal  @db.Decimal
+  note       String?
+  customerId BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  customer   customers @relation(fields: [customerId], references: [id]) // Add this line
+
+  @@unique([customerId, date, shift])
+  
+  @@index([customerId, date], map: "idx_milkentry_customer_date")
+  @@index([date], map: "idx_milkentry_date")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model payment {
+  id         BigInt   @id @default(autoincrement())
+  date       DateTime @default(now()) @db.Timestamptz(6)
+  amount     Decimal  @db.Decimal
+  mode       String?
+  note       String?
+  customerId BigInt
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  customer   customers @relation(fields: [customerId], references: [id]) // Add this line
+}
