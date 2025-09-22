@@ -51,5 +51,5 @@ app.use("/entries", authMiddleware, entriesRoutes);
 app.use("/payments", authMiddleware, paymentsRoutes);
 app.use("/rate", authMiddleware, rateRoutes);
 
-const port = process.env.PORT || 4000;
+const port = process.env.PORT;
 app.listen(port, () => console.log(`✅ API running at http://localhost:${port}`));
